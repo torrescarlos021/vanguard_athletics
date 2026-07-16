@@ -2,7 +2,6 @@ services:
   - type: web
     name: vanguard-athletics
     runtime: static
-    plan: free
 
     # No hay nada que compilar. Este comando existe por otra razón:
     # arma la carpeta que se publica, y así tools/ NUNCA sale a internet.
