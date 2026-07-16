@@ -26,3 +26,6 @@ venv/
 # Editores
 .vscode/
 .idea/
+
+# Carpeta que arma el buildCommand de Render. Se genera en cada deploy.
+dist/

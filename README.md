@@ -74,11 +74,26 @@ detalle que no existe.
 
 ---
 
-## Publicar
+## Publicar (Render)
 
-Conecta el repo a [Netlify](https://netlify.com) (Add new site → Import from
-GitHub). Detecta el `netlify.toml` y no le muevas a nada más. Cada `git push`
-a `main` publica solo, en unos 20 segundos.
+1. En [Render](https://dashboard.render.com) → **New** → **Blueprint**.
+2. Conecta el repo. Render lee el `render.yaml` solo; no configures nada a mano.
+3. **Apply**. Queda en `vanguard-athletics.onrender.com`.
+
+De ahí en adelante, cada `git push` a `main` publica solo.
+
+El `buildCommand` no compila nada: copia `index.html` e `img/` a una carpeta
+`dist/` y publica **solo eso**. Es lo que evita que `tools/` (que es andamio
+interno) salga a internet. Si algún día agregas un archivo nuevo al sitio,
+**agrégalo también al buildCommand del `render.yaml`** o no se va a publicar
+y vas a estar diez minutos sin entender por qué.
+
+No se filtra con una regla de ruteo a propósito: Render solo hace redirect y
+rewrite, no puede negar un archivo que esté dentro de `staticPublishPath`.
+Filtrar en el build no se puede saltar.
+
+Los sitios estáticos de Render no se duermen — eso les pasa a los *web
+services* gratis, que es otra cosa. Este va por CDN y responde siempre.
 
 Para probar en local antes de subir:
 

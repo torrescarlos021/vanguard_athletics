@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: vanguard-athletics
+    runtime: static
+    plan: free
+
+    # No hay nada que compilar. Este comando existe por otra razón:
+    # arma la carpeta que se publica, y así tools/ NUNCA sale a internet.
+    # Render solo hace redirect/rewrite, no puede "negar" un archivo que
+    # esté dentro de staticPublishPath. Filtrar en el build no se puede saltar.
+    #
+    # Si agregas un archivo nuevo al sitio, agrégalo también aquí
+    # o simplemente no se va a publicar (sin error, sin aviso).
+    buildCommand: rm -rf dist && mkdir -p dist && cp index.html dist/ && cp -r img dist/
+
+    staticPublishPath: ./dist
+
+    # Cada push a main publica solo.
+    autoDeployTrigger: commit
+
+    headers:
+      # Las fotos nunca cambian de contenido con el mismo nombre: si cambia
+      # la foto, cambia el número. Se pueden cachear un año.
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+
+      # El HTML sí cambia (precios, stock). Que siempre revalide, o José
+      # actualiza un precio y nadie lo ve.
+      - path: /index.html
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+
+      - path: /*
+        name: X-Frame-Options
+        value: sameorigin
+
+    # Cuando compren el dominio, descomenta y ajusta.
+    # Render agrega el www automáticamente y lo redirige a la raíz.
+    # domains:
+    #   - vanguardathletics.mx
