@@ -1,0 +1,28 @@
+# Fotos originales: NUNCA al repo.
+# Git guarda cada versión de cada binario para siempre. Si subes los
+# originales de cada drop, el repo crece y ya no baja ni borrándolos.
+# Los originales viven en Drive. Aquí solo entran las WebP de img/.
+fotos-originales/
+*.jpeg
+*.heic
+*.HEIC
+*.zip
+
+# Sí queremos las de img/ (son las optimizadas que sirve el sitio)
+!img/*.webp
+!img/*.png
+
+# Basura del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editores
+.vscode/
+.idea/

@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asignar fotos — Vanguard</title>
+<style>
+body{background:#0A0809;color:#EFEAE1;font-family:system-ui,sans-serif;margin:0;padding:2rem}
+h1{font-size:1.3rem;letter-spacing:.1em;text-transform:uppercase;color:#C9A227}
+p.help{color:#8C8681;max-width:70ch;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin:2rem 0}
+.it{background:#131013;border:1px solid rgba(201,162,39,.2)}
+.it img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.it .n{position:absolute;background:#C9A227;color:#0A0809;font-size:.7rem;font-weight:700;padding:.15rem .5rem}
+.it select{width:100%;background:#1B171B;color:#EFEAE1;border:0;border-top:1px solid rgba(201,162,39,.2);padding:.6rem;font-size:.8rem}
+.it label{display:flex;gap:.4rem;align-items:center;padding:.5rem .6rem;font-size:.72rem;color:#8C8681}
+.it.set{border-color:#C9A227}
+.bar{position:sticky;bottom:0;background:#131013;border:1px solid #C9A227;padding:1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+button{background:#C9A227;color:#0A0809;border:0;padding:.8rem 1.6rem;font-weight:700;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-size:.72rem}
+textarea{width:100%;height:260px;background:#0A0809;color:#8C8681;border:1px solid rgba(201,162,39,.2);font-family:ui-monospace,monospace;font-size:.75rem;padding:1rem;margin-top:1rem}
+</style></head><body>
+<h1>Asignar fotos a prendas</h1>
+<p class="help">Para cada foto elige a qué prenda pertenece. Marca <b>portada</b> en la mejor foto de cada prenda: esa es la que se ve en el catálogo, las demás quedan de reserva. Las que no sirvan, déjalas en "— descartar —". Al final dale a copiar y me pasas el texto.</p>
+<div class="grid" id="g"></div>
+<div class="bar">
+  <button onclick="gen()">Copiar configuración</button>
+  <span id="st" style="color:#8C8681;font-size:.85rem"></span>
+</div>
+<textarea id="out" readonly placeholder="Aquí sale la configuración..."></textarea>
+<script>
+const FOTOS = ['00.webp', '01.webp', '02.webp', '03.webp', '04.webp', '05.webp', '06.webp', '07.webp', '08.webp', '09.webp', '10.webp', '11.webp', '12.webp', '13.webp', '14.webp', '15.webp', '16.webp', '17.webp', '18.webp', '19.webp', '20.webp', '21.webp', '22.webp', '23.webp', '24.webp', '25.webp', '26.webp', '27.webp', '28.webp', '29.webp', '30.webp', '31.webp', '32.webp', '33.webp'];
+const PRENDAS = [
+  "Crop tee — gráfico violeta",
+  "Crop tee — gráfico carmesí",
+  "Top deportivo espalda cruzada",
+  "Jogger gráfico",
+  "Jogger oversize hueso",
+  "Conjunto track negro",
+  "Top manga larga",
+  "Conjunto seamless",
+  "Otra prenda 1",
+  "Otra prenda 2"
+];
+const g = document.getElementById('g');
+FOTOS.forEach((f,i) => {
+  const d = document.createElement('div');
+  d.className = 'it';
+  d.innerHTML = `<span class="n">${i}</span>
+    <img src="img/${f}" loading="lazy">
+    <select data-i="${i}">
+      <option value="">— descartar —</option>
+      ${PRENDAS.map(p=>`<option>${p}</option>`).join('')}
+    </select>
+    <label><input type="checkbox" data-p="${i}"> portada</label>`;
+  g.appendChild(d);
+});
+g.addEventListener('change', e => {
+  const it = e.target.closest('.it');
+  it.classList.toggle('set', !!it.querySelector('select').value);
+  contar();
+});
+function contar(){
+  const n = [...document.querySelectorAll('select')].filter(s=>s.value).length;
+  document.getElementById('st').textContent = `${n} de ${FOTOS.length} asignadas`;
+}
+function gen(){
+  const map = {};
+  document.querySelectorAll('select').forEach(s => {
+    if(!s.value) return;
+    const i = s.dataset.i;
+    const portada = document.querySelector(`[data-p="${i}"]`).checked;
+    (map[s.value] ??= {portada:null, mas:[]});
+    if(portada) map[s.value].portada = FOTOS[i];
+    else map[s.value].mas.push(FOTOS[i]);
+  });
+  const txt = Object.entries(map).map(([k,v]) =>
+    `${k}\n  portada: ${v.portada || '(SIN PORTADA)'}\n  otras: ${v.mas.join(', ') || '-'}`
+  ).join('\n\n');
+  const o = document.getElementById('out');
+  o.value = txt;
+  o.select(); document.execCommand('copy');
+  document.getElementById('st').textContent = 'Copiado ✓';
+}
+contar();
+</script></body></html>
